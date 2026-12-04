@@ -11,6 +11,7 @@ from ..storage_repo import RecallSqliteRepository
 from .models import (
     AsymmetricLinkReport,
     InterchangeLinkRecord,
+    LotAllocationUnavailableError,
     MissingReverseEdge,
     StaleStockRevisionError,
     StockStatus,
@@ -175,6 +176,95 @@ class WarehouseStockSyncService:
             digest = self._compute_stock_digest(cursor)
             self._repo.set_namespace_version(cursor, STOCK_NAMESPACE, next_version, digest, now_iso)
             return next_version, digest, applied
+
+    def read_stock_meta_on_cursor(self, cursor: Any) -> tuple[int, str]:
+        """Read the current stock snapshot version/digest on an external transaction cursor."""
+        row = cursor.execute(
+            "SELECT version_no, digest_hex FROM meta_versions WHERE namespace = ?",
+            (STOCK_NAMESPACE,),
+        ).fetchone()
+        if row is None:
+            return 0, ""
+        return int(row["version_no"]), str(row["digest_hex"])
+
+    def deduct_allocation_on_cursor(
+        self,
+        cursor: Any,
+        *,
+        warehouse_id: str,
+        oem_part_no: str,
+        lot_code: str,
+        qty: int,
+        now_iso: str,
+    ) -> tuple[int, int, int, str]:
+        """Conditionally deduct allocated qty from a live lot inside the caller's write tx.
+
+        Returns ``(qty_before, qty_after, row_version_after, status_after)``. The guarded
+        UPDATE is the M8 "only real still-shippable remainder is issued" guarantee: it never
+        drives ``available_qty`` negative and never deducts from a non-ACTIVE lot.
+        """
+        wh_id = str(warehouse_id).strip().upper()
+        oem_no = str(oem_part_no).strip().upper()
+        lot = str(lot_code).strip().upper()
+        need = max(1, int(qty))
+
+        row = cursor.execute(
+            """
+            SELECT available_qty, stock_status, row_version
+            FROM warehouse_stock
+            WHERE warehouse_id = ? AND oem_part_no = ? AND lot_code = ?
+            """,
+            (wh_id, oem_no, lot),
+        ).fetchone()
+        if row is None:
+            raise LotAllocationUnavailableError(wh_id, oem_no, lot, need, 0, "MISSING_LOT")
+        before_qty = int(row["available_qty"])
+        current_status = str(row["stock_status"])
+        current_row_ver = int(row["row_version"])
+
+        updated = cursor.execute(
+            """
+            UPDATE warehouse_stock
+            SET available_qty = available_qty - ?,
+                stock_status = CASE
+                    WHEN available_qty - ? <= 0 THEN 'DEPLETED'
+                    ELSE stock_status
+                END,
+                row_version = row_version + 1,
+                updated_utc = ?
+            WHERE warehouse_id = ? AND oem_part_no = ? AND lot_code = ?
+              AND stock_status = 'ACTIVE'
+              AND available_qty >= ?
+            """,
+            (need, need, now_iso, wh_id, oem_no, lot, need),
+        )
+        if updated.rowcount != 1:
+            raise LotAllocationUnavailableError(
+                wh_id, oem_no, lot, need, before_qty, current_status
+            )
+
+        after_row = cursor.execute(
+            """
+            SELECT available_qty, stock_status, row_version
+            FROM warehouse_stock
+            WHERE warehouse_id = ? AND oem_part_no = ? AND lot_code = ?
+            """,
+            (wh_id, oem_no, lot),
+        ).fetchone()
+        return (
+            before_qty,
+            int(after_row["available_qty"]),
+            int(after_row["row_version"]),
+            str(after_row["stock_status"]),
+        )
+
+    def advance_snapshot_version_on_cursor(self, cursor: Any, now_iso: str) -> tuple[int, str]:
+        """Bump the global stock snapshot version and recompute its digest after deductions."""
+        current_ver, _ = self.read_stock_meta_on_cursor(cursor)
+        next_version = current_ver + 1
+        digest = self._compute_stock_digest(cursor)
+        self._repo.set_namespace_version(cursor, STOCK_NAMESPACE, next_version, digest, now_iso)
+        return next_version, digest
 
     def list_lots_for_parts(self, oem_parts: Sequence[str] | None = None) -> tuple[WarehouseLotRecord, ...]:
         """Load persisted inventory lots filtered optionally by OEM part numbers."""

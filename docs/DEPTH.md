@@ -16,6 +16,7 @@
 | M5 缺陷批次召回强拦截 | 发布并检索缺陷批次禁售表，拦截循环替代链并在上游版本或配置变动时失效缓存 | `POST /api/v1/recall-lots/publish` | `src/auto_body_part_recall/recall_lot_blocker/models.py` `src/auto_body_part_recall/recall_lot_blocker/facade.py` | `tests/test_recall_lot_blocker.py` |
 | M6 三路融合与急配时效排序 | 对词法/适配/共现三路异构分数做 RRF 分位数校准、IPS 曝光去偏与急配时效排序 | `POST /api/v1/dispatch` | `src/auto_body_part_recall/urgency_rank_merger/models.py` `src/auto_body_part_recall/urgency_rank_merger/facade.py` | `tests/test_urgency_rank_merger.py` |
 | M7 急配审计台账与原子导出 | 持久化仓配版本、黑名单摘要、阻断明细与冲突记录并支持原子 JSON 归档导出 | `POST /api/v1/audit/export` | `src/auto_body_part_recall/claim_fulfill_audit/models.py` `src/auto_body_part_recall/claim_fulfill_audit/facade.py` | `tests/test_claim_fulfill_audit.py` |
+| M8 批量配货回执与时限齐套仲裁 | 用 M6 现有召回排序对多件定损单批量出单，事务内按实余条件扣库，幂等重试回原回执，固化出单库存摘要，按开工/交车时限仲裁唯一批次 | `POST /api/v1/fulfill/batch` | `src/auto_body_part_recall/batch_fulfillment/models.py` `src/auto_body_part_recall/batch_fulfillment/arbitration.py` `src/auto_body_part_recall/batch_fulfillment/facade.py` | `tests/test_batch_fulfillment.py` |
 
 ## 陷阱登记
 
@@ -36,6 +37,10 @@
 - 时间窗单调防穿越不变量：在固定 `cutoff_utc` 下，增删任意 `settled_utc >= cutoff_utc` 的记录，历史共现 IDF 与单条召回得分保持逐位一致。
 - 尺度与批大小不变性：单路召回分乘以任意正倍数融合排名与校准分不变；`batch=1` 与 `batch=8` 混长拼批得分误差 `<1e-6`。
 - 原子导出与 WAL 持久化不变量：所有库存变更与审计回执写入 SQLite WAL，重启实例可完整重载；JSON 归档与冲突表经临时文件 `fsync` + `os.replace` 原子落盘并校验 SHA-256。
+- 配货可兑现与实余不变量（M8）：每张配货回执的每条扣库行都来自出单事务内重读且经 M4/M5 核验的 `ACTIVE` 批次，条件 UPDATE 保证 `available_qty` 不为负、停发/缺陷批次零扣减；任意并发批次合计扣减不超过该批次事务起始实余（8 线程竞争 qty=3 场景恰好出 3 件）。
+- 幂等出单不变量（M8）：同一 `idempotency_key`（含 `Idempotency-Key` 头）的重试在快速路径或 `BEGIN IMMEDIATE` 事务内唯一键约束下返回同一 `fulfillment_receipt_id`，库存只扣一次；同键不同业务载荷返回 `IDEMPOTENCY_KEY_CONFLICT`（HTTP 409）。
+- 回执快照不可变不变量（M8）：配货回执内嵌每条配货的仓/批/数量/扣减前后实余/行版本/ETA 与出单时刻 `lot_stock_summary`；批次事后停发或减库存不回改历史回执，重启引擎仍可按 FR id 或幂等键查回原摘要。
+- 时限齐套仲裁可解释不变量（M8）：唯一/紧缺批次的竞争裁定顺序固定为「齐套保护（多行单）→ 交车时限升序 → 开工时限升序 → 急配等级 → M6 召回位次 → 业务键」，胜方/败方、`arbitration_trace` 先发序列与中英文 `decision_basis` 完整落回执；可单独开工件的开工早到偏好不得抢占另一张单按期齐套所依赖的唯一批次。
 
 ## 已知不覆盖
 

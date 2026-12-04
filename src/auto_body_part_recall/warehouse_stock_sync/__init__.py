@@ -4,6 +4,7 @@ from .facade import WarehouseStockSyncService
 from .models import (
     AsymmetricLinkReport,
     InterchangeLinkRecord,
+    LotAllocationUnavailableError,
     MissingReverseEdge,
     StaleStockRevisionError,
     StockStatus,
@@ -13,6 +14,7 @@ from .models import (
 __all__ = [
     "AsymmetricLinkReport",
     "InterchangeLinkRecord",
+    "LotAllocationUnavailableError",
     "MissingReverseEdge",
     "StaleStockRevisionError",
     "StockStatus",

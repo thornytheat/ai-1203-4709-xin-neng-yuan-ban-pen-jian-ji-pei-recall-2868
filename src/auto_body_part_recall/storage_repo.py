@@ -76,6 +76,43 @@ SCHEMA_STATEMENTS: tuple[str, ...] = (
     """
     CREATE INDEX IF NOT EXISTS idx_audit_claim_id ON dispatch_audit_receipts (claim_id, recorded_utc DESC)
     """,
+    """
+    CREATE TABLE IF NOT EXISTS fulfillment_receipts (
+        fulfillment_receipt_id TEXT PRIMARY KEY,
+        idempotency_key TEXT NOT NULL UNIQUE,
+        request_hash TEXT NOT NULL,
+        policy_version TEXT NOT NULL,
+        status_code TEXT NOT NULL,
+        order_count INTEGER NOT NULL,
+        demand_count INTEGER NOT NULL,
+        allocation_count INTEGER NOT NULL,
+        allocated_qty_total INTEGER NOT NULL,
+        stock_version_before INTEGER NOT NULL,
+        stock_version_after INTEGER NOT NULL,
+        blacklist_version INTEGER NOT NULL,
+        issued_utc TEXT NOT NULL,
+        recorded_utc TEXT NOT NULL,
+        payload_json TEXT NOT NULL
+    )
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS fulfillment_orders (
+        fulfillment_receipt_id TEXT NOT NULL,
+        claim_id TEXT NOT NULL,
+        order_index INTEGER NOT NULL,
+        order_status TEXT NOT NULL,
+        kit_complete INTEGER NOT NULL,
+        PRIMARY KEY (fulfillment_receipt_id, claim_id)
+    )
+    """,
+    """
+    CREATE INDEX IF NOT EXISTS idx_fulfillment_orders_claim
+        ON fulfillment_orders (claim_id)
+    """,
+    """
+    CREATE INDEX IF NOT EXISTS idx_fulfillment_receipts_issued
+        ON fulfillment_receipts (recorded_utc DESC, fulfillment_receipt_id DESC)
+    """,
 )
 
 
@@ -100,6 +137,26 @@ class RecallSqliteRepository:
         conn = self._open_conn()
         try:
             cursor = conn.cursor()
+            yield cursor
+            conn.commit()
+        except Exception:
+            conn.rollback()
+            raise
+        finally:
+            conn.close()
+
+    @contextlib.contextmanager
+    def immediate_transaction(self) -> Iterator[sqlite3.Cursor]:
+        """Serialize cross-thread/process writers with an explicit ``BEGIN IMMEDIATE``.
+
+        Used by batch fulfillment so idempotency check, live stock re-verification,
+        conditional deduction, receipt persistence, and snapshot version bump commit atomically.
+        """
+        conn = self._open_conn()
+        conn.isolation_level = None  # explicit transaction control below
+        try:
+            cursor = conn.cursor()
+            cursor.execute("BEGIN IMMEDIATE")
             yield cursor
             conn.commit()
         except Exception:
@@ -164,6 +221,8 @@ class RecallSqliteRepository:
             "interchange_links",
             "recall_blacklist",
             "dispatch_audit_receipts",
+            "fulfillment_receipts",
+            "fulfillment_orders",
         )
         counts: dict[str, int] = {}
         with self.transaction() as cursor:

@@ -1,0 +1,57 @@
+"""M8: Deadline-and-kit-aware batch fulfillment receipts with idempotent stock issuance."""
+
+from .arbitration import (
+    ARBITRATION_POLICY_NAME,
+    POLICY_VERSION,
+    build_demands,
+    build_interchange_partners,
+    detect_and_resolve_contention,
+    merge_policy,
+    parse_utc,
+)
+from .facade import BatchFulfillmentService
+from .models import (
+    AllocationKind,
+    AllocationRecord,
+    ArbitrationTier,
+    ArbitrationTraceEntry,
+    BatchFulfillmentReceipt,
+    ContentionRecord,
+    Demand,
+    DemandStatus,
+    FulfillmentRequestError,
+    FulfillmentReceiptSummary,
+    FulfillmentStatus,
+    IdempotencyKeyConflictError,
+    LotStockSummary,
+    OrderFulfillmentReceipt,
+    OrderFulfillmentStatus,
+    lot_key,
+)
+
+__all__ = [
+    "ARBITRATION_POLICY_NAME",
+    "POLICY_VERSION",
+    "AllocationKind",
+    "AllocationRecord",
+    "ArbitrationTier",
+    "ArbitrationTraceEntry",
+    "BatchFulfillmentReceipt",
+    "BatchFulfillmentService",
+    "ContentionRecord",
+    "Demand",
+    "DemandStatus",
+    "FulfillmentRequestError",
+    "FulfillmentReceiptSummary",
+    "FulfillmentStatus",
+    "IdempotencyKeyConflictError",
+    "LotStockSummary",
+    "OrderFulfillmentReceipt",
+    "OrderFulfillmentStatus",
+    "build_demands",
+    "build_interchange_partners",
+    "detect_and_resolve_contention",
+    "lot_key",
+    "merge_policy",
+    "parse_utc",
+]

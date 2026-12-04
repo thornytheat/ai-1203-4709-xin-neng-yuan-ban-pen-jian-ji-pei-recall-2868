@@ -1,0 +1,17 @@
+{
+  "policy_version": "deadline-kit-aware-v1",
+  "arbitration_policy": "work_start_delivery_deadline_kit_protection_v1",
+  "protect_kit_completion": true,
+  "use_interchange_fallback": true,
+  "fulfill_top_k": 50,
+  "default_work_start_hours": {
+    "CRITICAL_IMMOBILIZED": 6,
+    "EXPRESS_48H": 18,
+    "STANDARD_72H": 42
+  },
+  "default_delivery_hours": {
+    "CRITICAL_IMMOBILIZED": 36,
+    "EXPRESS_48H": 48,
+    "STANDARD_72H": 72
+  }
+}

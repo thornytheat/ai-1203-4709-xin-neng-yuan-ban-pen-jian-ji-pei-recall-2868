@@ -1,0 +1,95 @@
+{
+  "idempotency_key": "BF-SCENARIO-20261204-CONTENTION-01",
+  "issued_utc": "2026-12-04T00:30:00Z",
+  "top_k": 50,
+  "note": "钣喷急配批量出单演练：ALPHA 为可单独开工的左大灯急件（开工时限早、交车时限松）；BETA 为含同一左大灯唯一批次的前碰齐套单（交车时限紧）；GAMMA 的前机盖批次被主仓停发。配合 batch_fulfill_stock_setup.json 先把大灯批次减到实余 1、把机盖批次置为 HALTED。",
+  "orders": [
+    {
+      "claim_id": "CLM-BF-ALPHA-01",
+      "vin": "LNBSCU3H9RT104821",
+      "platform_code": "EV-P1-SEDAN",
+      "region_code": "EAST_CN",
+      "urgency_tier": "EXPRESS_48H",
+      "cutoff_utc": "2026-12-01T00:00:00Z",
+      "dispatcher_id": "DSP-SH-104",
+      "work_start_deadline_utc": "2026-12-04T08:00:00Z",
+      "delivery_deadline_utc": "2026-12-06T18:00:00Z",
+      "damage_lines": [
+        {
+          "line_id": "LN-01",
+          "oem_part_no": "EVB-1012-HL-L1",
+          "part_text": "左前矩阵LED大灯总成",
+          "panel_side": "FRONT_LEFT",
+          "paint_code": "UNPAINTED",
+          "damage_level": "REPLACE",
+          "qty": 1,
+          "inspector_rank": 3,
+          "independent_start": true,
+          "updated_utc": "2026-12-03T20:10:00Z"
+        }
+      ]
+    },
+    {
+      "claim_id": "CLM-BF-BETA-02",
+      "vin": "LNBSCU3H9RT104821",
+      "platform_code": "EV-P1-SEDAN",
+      "region_code": "EAST_CN",
+      "urgency_tier": "CRITICAL_IMMOBILIZED",
+      "cutoff_utc": "2026-12-01T00:00:00Z",
+      "dispatcher_id": "DSP-SH-104",
+      "work_start_deadline_utc": "2026-12-04T12:00:00Z",
+      "delivery_deadline_utc": "2026-12-05T14:00:00Z",
+      "damage_lines": [
+        {
+          "line_id": "LN-01",
+          "oem_part_no": "EVB-1012-HL-L1",
+          "part_text": "左前矩阵LED大灯总成",
+          "panel_side": "FRONT_LEFT",
+          "paint_code": "UNPAINTED",
+          "damage_level": "REPLACE",
+          "qty": 1,
+          "inspector_rank": 3,
+          "independent_start": false,
+          "updated_utc": "2026-12-03T20:20:00Z"
+        },
+        {
+          "line_id": "LN-02",
+          "oem_part_no": "EVB-1020-FN-L1",
+          "part_text": "左前铝合金翼子板（电泳底漆）",
+          "panel_side": "FRONT_LEFT",
+          "paint_code": "PRIMER_E_COAT",
+          "damage_level": "REPLACE",
+          "qty": 1,
+          "inspector_rank": 3,
+          "independent_start": false,
+          "updated_utc": "2026-12-03T20:22:00Z"
+        }
+      ]
+    },
+    {
+      "claim_id": "CLM-BF-GAMMA-03",
+      "vin": "LNBSCU3H9RT104821",
+      "platform_code": "EV-P1-SEDAN",
+      "region_code": "EAST_CN",
+      "urgency_tier": "STANDARD_72H",
+      "cutoff_utc": "2026-12-01T00:00:00Z",
+      "dispatcher_id": "DSP-NJ-311",
+      "work_start_deadline_utc": "2026-12-06T09:00:00Z",
+      "delivery_deadline_utc": "2026-12-08T18:00:00Z",
+      "damage_lines": [
+        {
+          "line_id": "LN-01",
+          "oem_part_no": "EVB-1022-HD-01",
+          "part_text": "前机舱铝盖总成",
+          "panel_side": "FRONT_TOP",
+          "paint_code": "PRIMER_E_COAT",
+          "damage_level": "REPLACE",
+          "qty": 1,
+          "inspector_rank": 2,
+          "independent_start": true,
+          "updated_utc": "2026-12-03T21:00:00Z"
+        }
+      ]
+    }
+  ]
+}

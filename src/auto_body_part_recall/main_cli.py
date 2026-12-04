@@ -49,6 +49,34 @@ def _build_parser() -> argparse.ArgumentParser:
     batch_cmd.add_argument("--input-file", required=True, help="Path to JSON array of claim orders")
     batch_cmd.add_argument("--top-k", type=int, default=10, help="Maximum returned items per claim")
 
+    fulfill_cmd = subparsers.add_parser(
+        "fulfill-batch",
+        aliases=["batch-fulfill"],
+        help="Issue idempotent fulfillable batch allocation receipts (M8)",
+    )
+    fulfill_cmd.add_argument(
+        "--input-file", required=True,
+        help="Path to a fulfillment request object ({idempotency_key, issued_utc, orders}) or a JSON array of orders",
+    )
+    fulfill_cmd.add_argument("--idempotency-key", default="", help="Override/set the gateway idempotency key")
+    fulfill_cmd.add_argument("--now-utc", default=None, help="Override issuance clock (ISO-8601 UTC) for deterministic runs")
+    fulfill_cmd.add_argument("--top-k", type=int, default=None, help="Maximum recall candidates per claim")
+    fulfill_cmd.add_argument(
+        "--stock-setup-file", default=None,
+        help="Optional JSON stock-update list applied with the current snapshot version before issuance",
+    )
+
+    fulfill_receipt_cmd = subparsers.add_parser("fulfill-receipt", help="Query a persisted M8 fulfillment receipt")
+    fulfill_receipt_cmd.add_argument("--receipt-id", default="", help="Fulfillment receipt id (FR-...)")
+    fulfill_receipt_cmd.add_argument("--idempotency-key", default="", help="Idempotency key used at issuance")
+    fulfill_receipt_cmd.add_argument("--limit", type=int, default=20, help="Maximum summaries when listing")
+    fulfill_receipt_cmd.add_argument("--claim-id", default="", help="Optional claim id filter when listing")
+
+    subparsers.add_parser(
+        "fulfill-drill",
+        help="Drill scarce-batch arbitration, idempotent retry, live halt/reduce, and immutable receipt lookup",
+    )
+
     stock_cmd = subparsers.add_parser("sync-stock", help="Commit warehouse stock updates with optimistic lock")
     stock_cmd.add_argument("--expected-version", type=int, required=True, help="Expected stock snapshot version")
     stock_cmd.add_argument("--updates-file", required=True, help="JSON file containing stock update list")
@@ -125,6 +153,56 @@ def run_cli(argv: Sequence[str] | None = None) -> int:
             raise ValueError("Batch input file must contain a JSON array of claims")
         receipts = engine.dispatch_batch(claims_list, top_k=args.top_k)
         _emit_json({"count": len(receipts), "receipts": receipts})
+        return 0
+
+    if args.command in ("fulfill-batch", "batch-fulfill"):
+        raw_doc = json.loads(Path(args.input_file).read_text(encoding="utf-8"))
+        if isinstance(raw_doc, list):
+            fulfill_request: dict[str, Any] = {"orders": raw_doc}
+        elif isinstance(raw_doc, dict):
+            fulfill_request = raw_doc
+        else:
+            raise ValueError("Fulfill input file must contain a JSON object or array")
+        if args.idempotency_key:
+            fulfill_request["idempotency_key"] = args.idempotency_key
+        if args.stock_setup_file:
+            setup_updates = json.loads(Path(args.stock_setup_file).read_text(encoding="utf-8"))
+            if not isinstance(setup_updates, list):
+                raise ValueError("Stock setup file must contain a JSON array of stock updates")
+            current_ver, _ = engine.stock_service.current_snapshot_meta()
+            setup_result = engine.sync_warehouse_stock(
+                expected_snapshot_version=current_ver,
+                updates=setup_updates,
+            )
+            fulfill_request["_stock_setup"] = setup_result
+        receipt = engine.fulfill_batch_orders(
+            fulfill_request,
+            idempotency_key=args.idempotency_key or str(fulfill_request.get("idempotency_key", "")),
+            now_utc=args.now_utc,
+            top_k=args.top_k,
+        )
+        if "_stock_setup" in fulfill_request and isinstance(receipt, dict):
+            receipt["stock_setup_applied"] = fulfill_request["_stock_setup"]
+        _emit_json(receipt)
+        return 0
+
+    if args.command == "fulfill-receipt":
+        if args.receipt_id or args.idempotency_key:
+            found = engine.get_fulfillment_receipt(
+                receipt_id=args.receipt_id,
+                idempotency_key=args.idempotency_key,
+            )
+            if found is None:
+                _emit_json({"error": "FULFILLMENT_RECEIPT_NOT_FOUND", "receipt_id": args.receipt_id, "idempotency_key": args.idempotency_key})
+                return 1
+            _emit_json(found)
+            return 0
+        summaries = engine.list_fulfillment_receipts(limit=args.limit, claim_id=args.claim_id)
+        _emit_json({"count": len(summaries), "receipts": summaries})
+        return 0
+
+    if args.command == "fulfill-drill":
+        _emit_json(engine.run_batch_fulfill_drill())
         return 0
 
     if args.command == "sync-stock":

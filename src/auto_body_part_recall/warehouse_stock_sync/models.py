@@ -28,6 +28,36 @@ class StaleStockRevisionError(RuntimeError):
         )
 
 
+class LotAllocationUnavailableError(RuntimeError):
+    """Raised when a conditional allocation deduction finds the lot no longer shippable.
+
+    This is the M8 concurrency guard: inside the issuance transaction the lot is
+    re-read and the UPDATE only succeeds while ``stock_status='ACTIVE'`` and
+    ``available_qty >= requested_qty``; a zero rowcount means a concurrent halt/reduction
+    or an earlier in-batch allocation consumed the real remainder.
+    """
+
+    def __init__(
+        self,
+        warehouse_id: str,
+        oem_part_no: str,
+        lot_code: str,
+        requested_qty: int,
+        available_qty: int,
+        stock_status: str,
+    ) -> None:
+        self.warehouse_id = warehouse_id
+        self.oem_part_no = oem_part_no
+        self.lot_code = lot_code
+        self.requested_qty = requested_qty
+        self.available_qty = available_qty
+        self.stock_status = stock_status
+        super().__init__(
+            f"Lot {oem_part_no}/{lot_code}@{warehouse_id} cannot allocate {requested_qty}: "
+            f"remaining={available_qty}, status={stock_status}"
+        )
+
+
 @dataclass(slots=True)
 class WarehouseLotRecord:
     """Single warehouse lot inventory row persisted in SQLite WAL."""

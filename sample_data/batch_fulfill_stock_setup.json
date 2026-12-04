@@ -1,0 +1,22 @@
+[
+  {
+    "warehouse_id": "WH-SH-01",
+    "oem_part_no": "EVB-1012-HL-L1",
+    "lot_code": "LOT-2026Q3-HL12",
+    "region_code": "EAST_CN",
+    "available_qty": 1,
+    "stock_status": "ACTIVE",
+    "lead_time_hours": 6,
+    "_comment": "模拟主仓并发减库存：大灯唯一批次实余由 7 降至 1（最后一件）"
+  },
+  {
+    "warehouse_id": "WH-NJ-03",
+    "oem_part_no": "EVB-1022-HD-01",
+    "lot_code": "LOT-2026Q3-HD03",
+    "region_code": "EAST_CN",
+    "available_qty": 5,
+    "stock_status": "HALTED",
+    "lead_time_hours": 14,
+    "_comment": "模拟主仓并发停发：前机舱盖批次停止出库"
+  }
+]

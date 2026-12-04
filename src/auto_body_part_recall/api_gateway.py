@@ -11,6 +11,7 @@ from urllib.parse import parse_qs, urlparse
 
 from .health_probe import build_diagnostics_payload, build_liveness_payload
 from .recall_engine import AutoBodyPartRecallEngine
+from .batch_fulfillment import IdempotencyKeyConflictError
 from .recall_lot_blocker import BlockerGraphCycleError
 from .warehouse_stock_sync import StaleStockRevisionError
 
@@ -20,8 +21,11 @@ ROUTE_CATALOG: tuple[dict[str, str], ...] = (
     {"method": "GET", "path": "/routes", "summary": "List registered HTTP API endpoints"},
     {"method": "GET", "path": "/api/v1/stock/links/audit", "summary": "Run TRAP-21 bidirectional link audit"},
     {"method": "GET", "path": "/api/v1/audit/receipts", "summary": "List recent persisted dispatch receipts"},
+    {"method": "GET", "path": "/api/v1/fulfill/receipts", "summary": "Query immutable batch fulfillment receipts (FR id or idempotency key)"},
     {"method": "POST", "path": "/api/v1/dispatch", "summary": "Run single claim multi-channel recall & lot blocking"},
     {"method": "POST", "path": "/api/v1/dispatch/batch", "summary": "Run batch claim dispatch with TRAP-53 invariance"},
+    {"method": "POST", "path": "/api/v1/fulfill/batch", "summary": "Issue idempotent deadline-kit-aware batch allocation receipts (M8)"},
+    {"method": "POST", "path": "/api/v1/batch/fulfill", "summary": "Alias for /api/v1/fulfill/batch"},
     {"method": "POST", "path": "/api/v1/stock/sync", "summary": "Commit regional stock delta with TRAP-26 lock"},
     {"method": "POST", "path": "/api/v1/recall-lots/publish", "summary": "Publish defective-lot recalls (TRAP-54)"},
     {"method": "POST", "path": "/api/v1/audit/export", "summary": "Atomically export audit archive JSON"},
@@ -89,12 +93,29 @@ class RecallRequestHandler(BaseHTTPRequestHandler):
         summaries = self.server.engine.audit_service.list_recent_receipts(limit=limit, claim_id=claim_id)
         return HTTPStatus.OK, {"count": len(summaries), "receipts": [item.to_dict() for item in summaries]}
 
-    def _handle_post_dispatch(self, body: dict[str, Any]) -> tuple[int, dict[str, Any]]:
+    def _handle_get_fulfillment_receipts(self, query: dict[str, list[str]]) -> tuple[int, dict[str, Any]]:
+        receipt_id = (query.get("receipt_id") or [""])[0].strip()
+        idem_key = (query.get("idempotency_key") or [""])[0].strip()
+        if receipt_id or idem_key:
+            found = self.server.engine.get_fulfillment_receipt(receipt_id=receipt_id, idempotency_key=idem_key)
+            if found is None:
+                return HTTPStatus.NOT_FOUND, {
+                    "error": "FULFILLMENT_RECEIPT_NOT_FOUND",
+                    "receipt_id": receipt_id,
+                    "idempotency_key": idem_key,
+                }
+            return HTTPStatus.OK, found
+        limit = int((query.get("limit") or ["20"])[0])
+        claim_id = (query.get("claim_id") or [""])[0]
+        summaries = self.server.engine.list_fulfillment_receipts(limit=limit, claim_id=claim_id)
+        return HTTPStatus.OK, {"count": len(summaries), "receipts": summaries}
+
+    def _handle_post_dispatch(self, body: dict[str, Any], _headers: Any = None) -> tuple[int, dict[str, Any]]:
         top_k = body.get("top_k")
         receipt = self.server.engine.dispatch_claim(body, top_k=int(top_k) if top_k else None)
         return HTTPStatus.OK, receipt
 
-    def _handle_post_dispatch_batch(self, body: dict[str, Any]) -> tuple[int, dict[str, Any]]:
+    def _handle_post_dispatch_batch(self, body: dict[str, Any], _headers: Any = None) -> tuple[int, dict[str, Any]]:
         claims = body.get("claims", [])
         if not isinstance(claims, list):
             raise ValueError("'claims' must be a JSON array")
@@ -102,7 +123,21 @@ class RecallRequestHandler(BaseHTTPRequestHandler):
         receipts = self.server.engine.dispatch_batch(claims, top_k=int(top_k) if top_k else None)
         return HTTPStatus.OK, {"count": len(receipts), "receipts": receipts}
 
-    def _handle_post_stock_sync(self, body: dict[str, Any]) -> tuple[int, dict[str, Any]]:
+    def _handle_post_fulfill_batch(self, body: dict[str, Any], headers: Any = None) -> tuple[int, dict[str, Any]]:
+        if "orders" not in body and isinstance(body.get("claims"), list):
+            body = {**body, "orders": body["claims"]}
+        idem_key = ""
+        if headers is not None:
+            idem_key = str(headers.get("Idempotency-Key", "") or "").strip()
+        top_k = body.get("top_k")
+        receipt = self.server.engine.fulfill_batch_orders(
+            body,
+            idempotency_key=idem_key,
+            top_k=int(top_k) if top_k else None,
+        )
+        return HTTPStatus.OK, receipt
+
+    def _handle_post_stock_sync(self, body: dict[str, Any], _headers: Any = None) -> tuple[int, dict[str, Any]]:
         if "expected_snapshot_version" not in body:
             raise ValueError("Missing required field: expected_snapshot_version")
         updates = body.get("updates", [])
@@ -114,7 +149,7 @@ class RecallRequestHandler(BaseHTTPRequestHandler):
         )
         return HTTPStatus.OK, result
 
-    def _handle_post_publish_recall(self, body: dict[str, Any]) -> tuple[int, dict[str, Any]]:
+    def _handle_post_publish_recall(self, body: dict[str, Any], _headers: Any = None) -> tuple[int, dict[str, Any]]:
         entries = body.get("blocked_lots", body.get("entries", []))
         if not isinstance(entries, list):
             raise ValueError("'blocked_lots' must be a JSON array")
@@ -125,7 +160,7 @@ class RecallRequestHandler(BaseHTTPRequestHandler):
         )
         return HTTPStatus.OK, result
 
-    def _handle_post_export_audit(self, body: dict[str, Any]) -> tuple[int, dict[str, Any]]:
+    def _handle_post_export_audit(self, body: dict[str, Any], _headers: Any = None) -> tuple[int, dict[str, Any]]:
         limit = int(body.get("limit", 100))
         filename = Path(str(body.get("filename", "dispatch_audit_archive.json"))).name
         target = self.server.engine.options.runtime_dir / "exports" / filename
@@ -141,6 +176,7 @@ class RecallRequestHandler(BaseHTTPRequestHandler):
             "/routes": self._handle_get_routes,
             "/api/v1/stock/links/audit": self._handle_get_links_audit,
             "/api/v1/audit/receipts": self._handle_get_receipts,
+            "/api/v1/fulfill/receipts": self._handle_get_fulfillment_receipts,
         }
         handler = get_routes.get(parsed.path)
         if handler is None:
@@ -154,9 +190,11 @@ class RecallRequestHandler(BaseHTTPRequestHandler):
 
     def do_POST(self) -> None:
         parsed = urlparse(self.path)
-        post_routes: dict[str, Callable[[dict[str, Any]], tuple[int, dict[str, Any]]]] = {
+        post_routes: dict[str, Callable[..., tuple[int, dict[str, Any]]]] = {
             "/api/v1/dispatch": self._handle_post_dispatch,
             "/api/v1/dispatch/batch": self._handle_post_dispatch_batch,
+            "/api/v1/fulfill/batch": self._handle_post_fulfill_batch,
+            "/api/v1/batch/fulfill": self._handle_post_fulfill_batch,
             "/api/v1/stock/sync": self._handle_post_stock_sync,
             "/api/v1/recall-lots/publish": self._handle_post_publish_recall,
             "/api/v1/audit/export": self._handle_post_export_audit,
@@ -167,8 +205,19 @@ class RecallRequestHandler(BaseHTTPRequestHandler):
             return
         try:
             body = self._read_json_body()
-            status, payload = handler(body)
+            status, payload = handler(body, self.headers)
             self._send_json(int(status), payload)
+        except IdempotencyKeyConflictError as err:
+            self._send_json(
+                HTTPStatus.CONFLICT,
+                {
+                    "error": "IDEMPOTENCY_KEY_CONFLICT",
+                    "idempotency_key": err.idempotency_key,
+                    "existing_request_hash": err.existing_hash,
+                    "incoming_request_hash": err.incoming_hash,
+                    "detail": str(err),
+                },
+            )
         except StaleStockRevisionError as err:
             self._send_json(
                 HTTPStatus.CONFLICT,
