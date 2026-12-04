@@ -1,0 +1,31 @@
+{
+  "blacklist_version": 1,
+  "bulletin_batch": "RC-2026-EVB-01",
+  "issued_utc": "2026-11-28T08:00:00Z",
+  "blocked_lots": [
+    {
+      "bulletin_id": "BUL-2026-041",
+      "oem_part_no": "EVB-1010-FB-01",
+      "lot_code": "LOT-2026Q2-FB88",
+      "defect_reason": "前杠溃缩吸能盒卡扣超声波焊点虚焊，高速碰撞存在脱扣风险",
+      "severity": "MANDATORY_STOP_SHIP",
+      "replacement_part_no": "EVB-1010-FB-01R"
+    },
+    {
+      "bulletin_id": "BUL-2026-044",
+      "oem_part_no": "EVB-1015-RB-01",
+      "lot_code": "LOT-2026Q2-RB44",
+      "defect_reason": "毫米波雷达安装孔位注塑应力开裂，定损标定易漂移",
+      "severity": "MANDATORY_STOP_SHIP",
+      "replacement_part_no": "EVB-1015-RB-01R"
+    },
+    {
+      "bulletin_id": "BUL-2026-052",
+      "oem_part_no": "EVB-3010-TG-01",
+      "lot_code": "LOT-2026Q1-TG19",
+      "defect_reason": "尾门铝板电泳底漆膜厚不足，烘烤喷涂后易起泡剥落",
+      "severity": "MANDATORY_STOP_SHIP",
+      "replacement_part_no": ""
+    }
+  ]
+}

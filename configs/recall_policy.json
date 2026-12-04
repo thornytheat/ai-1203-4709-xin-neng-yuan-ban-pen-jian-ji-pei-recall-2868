@@ -1,0 +1,13 @@
+{
+  "strict_lot_blocking": true,
+  "block_halted_warehouses": true,
+  "allow_verified_replacement_fallback": true,
+  "max_replacement_hops": 4,
+  "require_bidirectional_interchange": true,
+  "conflict_resolution_order": [
+    "inspector_rank_desc",
+    "updated_utc_desc",
+    "severity_rank_desc",
+    "line_id_asc"
+  ]
+}

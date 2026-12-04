@@ -1,0 +1,17 @@
+{
+  "rrf_k": 32,
+  "channel_weights": {
+    "oem_lexical": 0.44,
+    "platform_fitment": 0.28,
+    "defect_cooccur": 0.28
+  },
+  "percentile_blend_alpha": 0.35,
+  "ips_slot_decay": 0.55,
+  "ips_max_weight": 3.5,
+  "urgency_tier_bonus": {
+    "CRITICAL_IMMOBILIZED": 0.22,
+    "EXPRESS_48H": 0.14,
+    "STANDARD_72H": 0.05
+  },
+  "regional_sla_bonus_cap": 0.12
+}

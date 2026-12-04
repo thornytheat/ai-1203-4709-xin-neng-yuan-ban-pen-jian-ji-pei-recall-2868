@@ -1,0 +1,12 @@
+{
+  "service_name": "auto_body_part_recall",
+  "code_version": "1.0.0",
+  "default_cutoff_utc": "2026-12-01T00:00:00Z",
+  "cooccur_lookback_days": 180,
+  "max_recall_per_channel": 15,
+  "final_top_k": 10,
+  "bm25_k1": 1.4,
+  "bm25_b": 0.72,
+  "min_cooccur_support": 1,
+  "enable_ips_debias": true
+}

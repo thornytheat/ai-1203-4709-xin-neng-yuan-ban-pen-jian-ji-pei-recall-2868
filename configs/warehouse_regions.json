@@ -1,0 +1,20 @@
+{
+  "regions": {
+    "EAST_CN": {
+      "primary_hub": "WH-SH-01",
+      "backup_hubs": ["WH-HZ-02", "WH-NJ-03"],
+      "express_hours": 12
+    },
+    "SOUTH_CN": {
+      "primary_hub": "WH-GZ-01",
+      "backup_hubs": ["WH-SZ-02", "WH-SH-01"],
+      "express_hours": 16
+    },
+    "NORTH_CN": {
+      "primary_hub": "WH-BJ-01",
+      "backup_hubs": ["WH-TJ-02", "WH-SH-01"],
+      "express_hours": 18
+    }
+  },
+  "default_region": "EAST_CN"
+}

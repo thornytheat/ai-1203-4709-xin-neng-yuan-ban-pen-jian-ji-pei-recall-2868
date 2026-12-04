@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "auto-body-part-recall"
+version = "1.0.0"
+description = "EV collision body-and-paint part multi-channel recall and defective-lot dispatch blocking engine"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+auto-body-part-recall = "auto_body_part_recall.main_cli:run_cli"
+
+[tool.setuptools.packages.find]
+where = ["src"]

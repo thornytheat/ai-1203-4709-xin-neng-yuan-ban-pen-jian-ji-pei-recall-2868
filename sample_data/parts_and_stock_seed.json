@@ -1,0 +1,330 @@
+{
+  "catalog_parts": [
+    {
+      "oem_part_no": "EVB-1010-FB-01",
+      "part_name": "前保险杠蒙皮总成（带雷达孔）",
+      "aliases": ["前杠皮", "前保蒙皮", "front bumper fascia", "EV-P1前杠"],
+      "platform_code": "EV-P1-SEDAN",
+      "panel_zone": "FRONT_CENTER",
+      "paint_group": "PEARL_WHITE",
+      "unit_price_cny": 1680.0,
+      "hist_display_slot": 1,
+      "fitment_years": [2024, 2025, 2026]
+    },
+    {
+      "oem_part_no": "EVB-1010-FB-01R",
+      "part_name": "前保险杠蒙皮总成（改良加强版）",
+      "aliases": ["前杠改良件", "前保加强版", "front bumper revised", "替代前杠"],
+      "platform_code": "EV-P1-SEDAN",
+      "panel_zone": "FRONT_CENTER",
+      "paint_group": "PEARL_WHITE",
+      "unit_price_cny": 1750.0,
+      "hist_display_slot": 9,
+      "fitment_years": [2024, 2025, 2026]
+    },
+    {
+      "oem_part_no": "EVB-1012-HL-L1",
+      "part_name": "左前矩阵LED大灯总成",
+      "aliases": ["左大灯", "左前照灯", "left matrix headlamp", "LH LED大灯"],
+      "platform_code": "EV-P1-SEDAN",
+      "panel_zone": "FRONT_LEFT",
+      "paint_group": "UNPAINTED",
+      "unit_price_cny": 3420.0,
+      "hist_display_slot": 2,
+      "fitment_years": [2024, 2025, 2026]
+    },
+    {
+      "oem_part_no": "EVB-1015-RB-01",
+      "part_name": "前毫米波雷达安装支架",
+      "aliases": ["雷达支架", "毫米波支架", "radar bracket", "前雷达托架"],
+      "platform_code": "EV-P1-SEDAN",
+      "panel_zone": "FRONT_CENTER",
+      "paint_group": "UNPAINTED",
+      "unit_price_cny": 410.0,
+      "hist_display_slot": 3,
+      "fitment_years": [2024, 2025, 2026]
+    },
+    {
+      "oem_part_no": "EVB-1015-RB-01R",
+      "part_name": "前毫米波雷达加固支架（改型）",
+      "aliases": ["加固雷达支架", "radar bracket reinforced", "改型雷达托架"],
+      "platform_code": "EV-P1-SEDAN",
+      "panel_zone": "FRONT_CENTER",
+      "paint_group": "UNPAINTED",
+      "unit_price_cny": 455.0,
+      "hist_display_slot": 11,
+      "fitment_years": [2024, 2025, 2026]
+    },
+    {
+      "oem_part_no": "EVB-1020-FN-L1",
+      "part_name": "左前铝合金翼子板（电泳底漆）",
+      "aliases": ["左前叶子板", "左翼子板", "left front fender", "铝叶子板"],
+      "platform_code": "EV-P1-SEDAN",
+      "panel_zone": "FRONT_LEFT",
+      "paint_group": "PRIMER_E_COAT",
+      "unit_price_cny": 1290.0,
+      "hist_display_slot": 4,
+      "fitment_years": [2024, 2025, 2026]
+    },
+    {
+      "oem_part_no": "EVB-1022-HD-01",
+      "part_name": "前机舱铝盖总成",
+      "aliases": ["前盖", "引擎盖", "前机盖", "aluminum hood"],
+      "platform_code": "EV-P1-SEDAN",
+      "panel_zone": "FRONT_TOP",
+      "paint_group": "PRIMER_E_COAT",
+      "unit_price_cny": 2650.0,
+      "hist_display_slot": 7,
+      "fitment_years": [2024, 2025, 2026]
+    },
+    {
+      "oem_part_no": "EVB-2010-FB-02",
+      "part_name": "SUV前保险杠下扰流板",
+      "aliases": ["SUV前下护板", "前唇", "lower bumper spoiler"],
+      "platform_code": "EV-P2-SUV",
+      "panel_zone": "FRONT_CENTER",
+      "paint_group": "MATTE_GRAY",
+      "unit_price_cny": 980.0,
+      "hist_display_slot": 2,
+      "fitment_years": [2025, 2026]
+    },
+    {
+      "oem_part_no": "EVB-2018-DR-FL",
+      "part_name": "左前车门壳体（无框铝门）",
+      "aliases": ["左前门壳", "左前车门", "front left door shell"],
+      "platform_code": "EV-P2-SUV",
+      "panel_zone": "SIDE_LEFT",
+      "paint_group": "PRIMER_E_COAT",
+      "unit_price_cny": 2980.0,
+      "hist_display_slot": 3,
+      "fitment_years": [2025, 2026]
+    },
+    {
+      "oem_part_no": "EVB-2025-MR-L1",
+      "part_name": "左外后视镜总成（带环视摄像头）",
+      "aliases": ["左后视镜", "左倒车镜", "left side mirror camera"],
+      "platform_code": "EV-P2-SUV",
+      "panel_zone": "SIDE_LEFT",
+      "paint_group": "STAR_BLACK",
+      "unit_price_cny": 1460.0,
+      "hist_display_slot": 6,
+      "fitment_years": [2025, 2026]
+    },
+    {
+      "oem_part_no": "EVB-3010-TG-01",
+      "part_name": "电动尾门外板总成",
+      "aliases": ["尾门", "后备箱盖", "power tailgate panel"],
+      "platform_code": "EV-P3-MPV",
+      "panel_zone": "REAR_CENTER",
+      "paint_group": "PRIMER_E_COAT",
+      "unit_price_cny": 3180.0,
+      "hist_display_slot": 2,
+      "fitment_years": [2024, 2025, 2026]
+    },
+    {
+      "oem_part_no": "EVB-3014-TL-R1",
+      "part_name": "右后贯穿式尾灯总成",
+      "aliases": ["右尾灯", "右后灯", "right rear tail lamp"],
+      "platform_code": "EV-P3-MPV",
+      "panel_zone": "REAR_RIGHT",
+      "paint_group": "UNPAINTED",
+      "unit_price_cny": 1820.0,
+      "hist_display_slot": 8,
+      "fitment_years": [2024, 2025, 2026]
+    }
+  ],
+  "warehouse_inventory": [
+    {
+      "warehouse_id": "WH-SH-01",
+      "region_code": "EAST_CN",
+      "oem_part_no": "EVB-1010-FB-01",
+      "lot_code": "LOT-2026Q2-FB88",
+      "available_qty": 14,
+      "stock_status": "ACTIVE",
+      "lead_time_hours": 6
+    },
+    {
+      "warehouse_id": "WH-HZ-02",
+      "region_code": "EAST_CN",
+      "oem_part_no": "EVB-1010-FB-01",
+      "lot_code": "LOT-2026Q3-FB91",
+      "available_qty": 9,
+      "stock_status": "ACTIVE",
+      "lead_time_hours": 10
+    },
+    {
+      "warehouse_id": "WH-SH-01",
+      "region_code": "EAST_CN",
+      "oem_part_no": "EVB-1010-FB-01R",
+      "lot_code": "LOT-2026Q3-FBR2",
+      "available_qty": 12,
+      "stock_status": "ACTIVE",
+      "lead_time_hours": 8
+    },
+    {
+      "warehouse_id": "WH-SH-01",
+      "region_code": "EAST_CN",
+      "oem_part_no": "EVB-1012-HL-L1",
+      "lot_code": "LOT-2026Q3-HL12",
+      "available_qty": 7,
+      "stock_status": "ACTIVE",
+      "lead_time_hours": 6
+    },
+    {
+      "warehouse_id": "WH-SH-01",
+      "region_code": "EAST_CN",
+      "oem_part_no": "EVB-1015-RB-01",
+      "lot_code": "LOT-2026Q2-RB44",
+      "available_qty": 20,
+      "stock_status": "ACTIVE",
+      "lead_time_hours": 5
+    },
+    {
+      "warehouse_id": "WH-HZ-02",
+      "region_code": "EAST_CN",
+      "oem_part_no": "EVB-1015-RB-01R",
+      "lot_code": "LOT-2026Q3-RBR9",
+      "available_qty": 16,
+      "stock_status": "ACTIVE",
+      "lead_time_hours": 9
+    },
+    {
+      "warehouse_id": "WH-SH-01",
+      "region_code": "EAST_CN",
+      "oem_part_no": "EVB-1020-FN-L1",
+      "lot_code": "LOT-2026Q3-FN05",
+      "available_qty": 11,
+      "stock_status": "ACTIVE",
+      "lead_time_hours": 7
+    },
+    {
+      "warehouse_id": "WH-NJ-03",
+      "region_code": "EAST_CN",
+      "oem_part_no": "EVB-1022-HD-01",
+      "lot_code": "LOT-2026Q3-HD03",
+      "available_qty": 5,
+      "stock_status": "ACTIVE",
+      "lead_time_hours": 14
+    },
+    {
+      "warehouse_id": "WH-GZ-01",
+      "region_code": "SOUTH_CN",
+      "oem_part_no": "EVB-2010-FB-02",
+      "lot_code": "LOT-2026Q3-SF08",
+      "available_qty": 10,
+      "stock_status": "ACTIVE",
+      "lead_time_hours": 8
+    },
+    {
+      "warehouse_id": "WH-GZ-01",
+      "region_code": "SOUTH_CN",
+      "oem_part_no": "EVB-2018-DR-FL",
+      "lot_code": "LOT-2026Q3-DR21",
+      "available_qty": 6,
+      "stock_status": "ACTIVE",
+      "lead_time_hours": 9
+    },
+    {
+      "warehouse_id": "WH-SZ-02",
+      "region_code": "SOUTH_CN",
+      "oem_part_no": "EVB-2025-MR-L1",
+      "lot_code": "LOT-2026Q3-MR33",
+      "available_qty": 15,
+      "stock_status": "ACTIVE",
+      "lead_time_hours": 7
+    },
+    {
+      "warehouse_id": "WH-BJ-01",
+      "region_code": "NORTH_CN",
+      "oem_part_no": "EVB-3010-TG-01",
+      "lot_code": "LOT-2026Q1-TG19",
+      "available_qty": 8,
+      "stock_status": "HALTED",
+      "lead_time_hours": 12
+    },
+    {
+      "warehouse_id": "WH-TJ-02",
+      "region_code": "NORTH_CN",
+      "oem_part_no": "EVB-3010-TG-01",
+      "lot_code": "LOT-2026Q3-TG29",
+      "available_qty": 5,
+      "stock_status": "ACTIVE",
+      "lead_time_hours": 11
+    },
+    {
+      "warehouse_id": "WH-BJ-01",
+      "region_code": "NORTH_CN",
+      "oem_part_no": "EVB-3014-TL-R1",
+      "lot_code": "LOT-2026Q3-TL41",
+      "available_qty": 13,
+      "stock_status": "ACTIVE",
+      "lead_time_hours": 8
+    }
+  ],
+  "interchange_links": [
+    {"source_part": "EVB-1010-FB-01", "target_part": "EVB-1010-FB-01R", "link_type": "INTERCHANGE"},
+    {"source_part": "EVB-1010-FB-01R", "target_part": "EVB-1010-FB-01", "link_type": "INTERCHANGE"},
+    {"source_part": "EVB-1015-RB-01", "target_part": "EVB-1015-RB-01R", "link_type": "INTERCHANGE"},
+    {"source_part": "EVB-1015-RB-01R", "target_part": "EVB-1015-RB-01", "link_type": "INTERCHANGE"},
+    {"source_part": "EVB-1010-FB-01", "target_part": "EVB-1015-RB-01", "link_type": "KIT_COMPANION"},
+    {"source_part": "EVB-1015-RB-01", "target_part": "EVB-1010-FB-01", "link_type": "KIT_COMPANION"},
+    {"source_part": "EVB-2018-DR-FL", "target_part": "EVB-2025-MR-L1", "link_type": "KIT_COMPANION"},
+    {"source_part": "EVB-2025-MR-L1", "target_part": "EVB-2018-DR-FL", "link_type": "KIT_COMPANION"}
+  ],
+  "historical_claims": [
+    {
+      "hist_claim_id": "HCL-2026-0701",
+      "platform_code": "EV-P1-SEDAN",
+      "settled_utc": "2026-07-18T09:15:00Z",
+      "parts": ["EVB-1010-FB-01", "EVB-1012-HL-L1", "EVB-1015-RB-01", "EVB-1020-FN-L1"]
+    },
+    {
+      "hist_claim_id": "HCL-2026-0812",
+      "platform_code": "EV-P1-SEDAN",
+      "settled_utc": "2026-08-12T14:20:00Z",
+      "parts": ["EVB-1010-FB-01", "EVB-1015-RB-01R", "EVB-1022-HD-01"]
+    },
+    {
+      "hist_claim_id": "HCL-2026-0903",
+      "platform_code": "EV-P1-SEDAN",
+      "settled_utc": "2026-09-03T11:40:00Z",
+      "parts": ["EVB-1010-FB-01R", "EVB-1012-HL-L1", "EVB-1020-FN-L1"]
+    },
+    {
+      "hist_claim_id": "HCL-2026-0919",
+      "platform_code": "EV-P1-SEDAN",
+      "settled_utc": "2026-09-19T16:05:00Z",
+      "parts": ["EVB-1010-FB-01", "EVB-1015-RB-01", "EVB-1015-RB-01R", "EVB-1020-FN-L1"]
+    },
+    {
+      "hist_claim_id": "HCL-2026-1004",
+      "platform_code": "EV-P2-SUV",
+      "settled_utc": "2026-10-04T08:30:00Z",
+      "parts": ["EVB-2018-DR-FL", "EVB-2025-MR-L1", "EVB-2010-FB-02"]
+    },
+    {
+      "hist_claim_id": "HCL-2026-1022",
+      "platform_code": "EV-P2-SUV",
+      "settled_utc": "2026-10-22T17:10:00Z",
+      "parts": ["EVB-2018-DR-FL", "EVB-2025-MR-L1"]
+    },
+    {
+      "hist_claim_id": "HCL-2026-1109",
+      "platform_code": "EV-P3-MPV",
+      "settled_utc": "2026-11-09T10:50:00Z",
+      "parts": ["EVB-3010-TG-01", "EVB-3014-TL-R1"]
+    },
+    {
+      "hist_claim_id": "HCL-2026-1118",
+      "platform_code": "EV-P1-SEDAN",
+      "settled_utc": "2026-11-18T13:25:00Z",
+      "parts": ["EVB-1012-HL-L1", "EVB-1020-FN-L1", "EVB-1022-HD-01"]
+    },
+    {
+      "hist_claim_id": "HCL-2026-1208-FUTURE",
+      "platform_code": "EV-P1-SEDAN",
+      "settled_utc": "2026-12-08T10:00:00Z",
+      "parts": ["EVB-1010-FB-01", "EVB-3014-TL-R1"]
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+[
+  {
+    "claim_id": "CLM-20261202-001",
+    "vin": "LNBSCU3H9RT104821",
+    "platform_code": "EV-P1-SEDAN",
+    "region_code": "EAST_CN",
+    "urgency_tier": "CRITICAL_IMMOBILIZED",
+    "cutoff_utc": "2026-12-01T00:00:00Z",
+    "dispatcher_id": "DSP-SH-104",
+    "damage_lines": [
+      {
+        "line_id": "LN-01",
+        "oem_part_no": "EVB-1010-FB-01",
+        "part_text": "前保险杠蒙皮总成 珍珠白 带雷达孔",
+        "panel_side": "FRONT_CENTER",
+        "paint_code": "PEARL_WHITE",
+        "damage_level": "REPLACE",
+        "qty": 1,
+        "inspector_rank": 3,
+        "updated_utc": "2026-12-02T01:10:00Z"
+      },
+      {
+        "line_id": "LN-02",
+        "oem_part_no": "EVB-1012-HL-L1",
+        "part_text": "左前矩阵LED大灯总成",
+        "panel_side": "FRONT_LEFT",
+        "paint_code": "UNPAINTED",
+        "damage_level": "REPLACE",
+        "qty": 1,
+        "inspector_rank": 3,
+        "updated_utc": "2026-12-02T01:12:00Z"
+      }
+    ]
+  },
+  {
+    "claim_id": "CLM-20261202-002",
+    "vin": "LSGKE52H4ST209314",
+    "platform_code": "EV-P2-SUV",
+    "region_code": "SOUTH_CN",
+    "urgency_tier": "EXPRESS_48H",
+    "cutoff_utc": "2026-12-01T00:00:00Z",
+    "dispatcher_id": "DSP-GZ-208",
+    "damage_lines": [
+      {
+        "line_id": "LN-01",
+        "oem_part_no": "EVB-2018-DR-FL",
+        "part_text": "左前车门壳体 无框铝门",
+        "panel_side": "SIDE_LEFT",
+        "paint_code": "PRIMER_E_COAT",
+        "damage_level": "REPLACE",
+        "qty": 1,
+        "inspector_rank": 2,
+        "updated_utc": "2026-12-02T02:20:00Z"
+      }
+    ]
+  },
+  {
+    "claim_id": "CLM-20261202-003",
+    "vin": "LZWADAGA8RT305119",
+    "platform_code": "EV-P3-MPV",
+    "region_code": "NORTH_CN",
+    "urgency_tier": "STANDARD_72H",
+    "cutoff_utc": "2026-12-01T00:00:00Z",
+    "dispatcher_id": "DSP-BJ-309",
+    "damage_lines": [
+      {
+        "line_id": "LN-01",
+        "oem_part_no": "EVB-3010-TG-01",
+        "part_text": "电动尾门外板总成",
+        "panel_side": "REAR_CENTER",
+        "paint_code": "PRIMER_E_COAT",
+        "damage_level": "REPLACE",
+        "qty": 1,
+        "inspector_rank": 2,
+        "updated_utc": "2026-12-02T03:00:00Z"
+      }
+    ]
+  }
+]
